@@ -237,8 +237,9 @@ their legacy composition policy, including configured remote sources.
 
 For compatibility, events from older producers **without** `hooks_authorized`
 still register hooks. This fallback is not verified authorization and is outside
-the new runtime-source guarantee. Provenance and preprocessing trust flags are
-not permission grants. This change does not sandbox hooks or verify external
+the new runtime-source guarantee. The bridge logs one content-free warning per
+instance when that fallback first activates hooks. Provenance and preprocessing
+trust flags are not permission grants. This change does not sandbox hooks or verify external
 script contents; hooks still run with the session's user permissions.
 
 ## Environment Variables

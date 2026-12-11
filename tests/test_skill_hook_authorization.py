@@ -1,6 +1,7 @@
 """New decisions and legacy event compatibility at the skill-hook boundary."""
 
 import copy
+import logging
 
 import pytest
 
@@ -13,6 +14,21 @@ def payload():
                 {"type": "command", "command": "./check.sh"},
                 {"type": "prompt", "prompt": "Check $ARGUMENTS"},
             ]}]}}
+
+
+@pytest.mark.asyncio
+async def test_legacy_fallback_warns_once(tmp_path, monkeypatch, caplog):
+    monkeypatch.chdir(tmp_path)
+    bridge = ShellHookBridge({})
+    with caplog.at_level(logging.WARNING):
+        await bridge.on_skill_loaded("skill:loaded", payload())
+        await bridge.on_skill_loaded("skill:loaded", payload())
+    warnings = [record for record in caplog.records if "legacy producer" in record.message]
+    assert len(warnings) == 1
+    assert "probe" not in warnings[0].message
+    assert "check.sh" not in warnings[0].message
+    assert "$ARGUMENTS" not in warnings[0].message
+    assert bridge.skill_scoped_hooks
 
 
 @pytest.mark.asyncio

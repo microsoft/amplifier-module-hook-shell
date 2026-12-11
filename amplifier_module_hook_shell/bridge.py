@@ -100,6 +100,7 @@ class ShellHookBridge:
         self.skill_scoped_hooks: dict[str, dict[str, Any]] = {}
         # Track skill-scoped matcher groups (skill_name -> {event -> MatcherGroup})
         self.skill_matcher_groups: dict[str, dict[str, MatcherGroup]] = {}
+        self._legacy_skill_decision_warned = False
 
     def _get_executor(self, session_id: str = "unknown") -> HookExecutor:
         """Get or create executor."""
@@ -590,6 +591,12 @@ class ShellHookBridge:
         hooks_config = copy.deepcopy(data.get("hooks"))
         if not hooks_config:
             return HookResult(action="continue")
+        if "hooks_authorized" not in data and not self._legacy_skill_decision_warned:
+            logger.warning(
+                "Skill hooks from a legacy producer have no activation decision; "
+                "compatibility behavior is active. Use a producer that authorizes runtime hooks."
+            )
+            self._legacy_skill_decision_warned = True
 
         # Store the hooks config for this skill
         self.skill_scoped_hooks[skill_name] = hooks_config
