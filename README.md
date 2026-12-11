@@ -222,6 +222,25 @@ This skill enforces Python code quality...
 
 Requires `amplifier-module-tool-skills` with hooks support.
 
+With a current skills producer, `skill:loaded` includes a host-owned
+`hooks_authorized` decision. Only literal boolean `true` is accepted when that
+field is present; false or malformed decisions clear any earlier hooks for the
+same skill name without activating replacements. Hook-free replacements also
+clear previous registrations. Configurations are deep-copied before relative
+path resolution.
+
+The maintained skills producer requests runtime-source hook activation through
+the coordinator's existing approval system and emits no executable hooks on
+refusal. A host may apply existing applicable user delegation; this bridge does
+not require a separate human checkpoint. Configured/default sources retain
+their legacy composition policy, including configured remote sources.
+
+For compatibility, events from older producers **without** `hooks_authorized`
+still register hooks. This fallback is not verified authorization and is outside
+the new runtime-source guarantee. Provenance and preprocessing trust flags are
+not permission grants. This change does not sandbox hooks or verify external
+script contents; hooks still run with the session's user permissions.
+
 ## Environment Variables
 
 Hooks have access to:

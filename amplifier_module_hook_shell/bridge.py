@@ -5,6 +5,7 @@ Coordinates loading, matching, execution, and translation of hooks.
 """
 
 import asyncio
+import copy
 import logging
 from pathlib import Path
 from typing import Any
@@ -576,9 +577,18 @@ class ShellHookBridge:
         from amplifier_core.models import HookResult
 
         skill_name = data.get("skill_name")
-        hooks_config = data.get("hooks")
+        if not skill_name:
+            return HookResult(action="continue")
 
-        if not skill_name or not hooks_config:
+        # Clear replacements even when refused, malformed, or hook-free.
+        self.skill_scoped_hooks.pop(skill_name, None)
+        self.skill_matcher_groups.pop(skill_name, None)
+        # Missing is legacy compatibility, NOT verified authorization. Only the
+        # literal boolean True is an affirmative new-producer decision.
+        if "hooks_authorized" in data and data["hooks_authorized"] is not True:
+            return HookResult(action="continue")
+        hooks_config = copy.deepcopy(data.get("hooks"))
+        if not hooks_config:
             return HookResult(action="continue")
 
         # Store the hooks config for this skill
