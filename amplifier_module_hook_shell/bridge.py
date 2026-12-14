@@ -5,6 +5,7 @@ Coordinates loading, matching, execution, and translation of hooks.
 """
 
 import asyncio
+import copy
 import logging
 from pathlib import Path
 from typing import Any
@@ -99,6 +100,7 @@ class ShellHookBridge:
         self.skill_scoped_hooks: dict[str, dict[str, Any]] = {}
         # Track skill-scoped matcher groups (skill_name -> {event -> MatcherGroup})
         self.skill_matcher_groups: dict[str, dict[str, MatcherGroup]] = {}
+        self._legacy_skill_decision_warned = False
 
     def _get_executor(self, session_id: str = "unknown") -> HookExecutor:
         """Get or create executor."""
@@ -576,10 +578,25 @@ class ShellHookBridge:
         from amplifier_core.models import HookResult
 
         skill_name = data.get("skill_name")
-        hooks_config = data.get("hooks")
-
-        if not skill_name or not hooks_config:
+        if not skill_name:
             return HookResult(action="continue")
+
+        # Clear replacements even when refused, malformed, or hook-free.
+        self.skill_scoped_hooks.pop(skill_name, None)
+        self.skill_matcher_groups.pop(skill_name, None)
+        # Missing is legacy compatibility, NOT verified authorization. Only the
+        # literal boolean True is an affirmative new-producer decision.
+        if "hooks_authorized" in data and data["hooks_authorized"] is not True:
+            return HookResult(action="continue")
+        hooks_config = copy.deepcopy(data.get("hooks"))
+        if not hooks_config:
+            return HookResult(action="continue")
+        if "hooks_authorized" not in data and not self._legacy_skill_decision_warned:
+            logger.warning(
+                "Skill hooks from a legacy producer have no activation decision; "
+                "compatibility behavior is active. Use a producer that authorizes runtime hooks."
+            )
+            self._legacy_skill_decision_warned = True
 
         # Store the hooks config for this skill
         self.skill_scoped_hooks[skill_name] = hooks_config

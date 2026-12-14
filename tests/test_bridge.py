@@ -848,6 +848,7 @@ class TestExecutePromptHook:
 
         mock_coordinator = Mock()
         mock_coordinator.get = Mock(return_value={})  # Empty providers
+        mock_coordinator.get_capability.return_value = None
 
         bridge = ShellHookBridge({}, mock_coordinator)
 
@@ -875,6 +876,7 @@ class TestExecutePromptHook:
         # Mock coordinator - get is synchronous
         mock_coordinator = Mock()
         mock_coordinator.get = Mock(return_value={"default": mock_provider})
+        mock_coordinator.get_capability.return_value = None
 
         bridge = ShellHookBridge({}, mock_coordinator)
 
@@ -906,6 +908,7 @@ class TestExecutePromptHook:
         # Mock coordinator - get is synchronous
         mock_coordinator = Mock()
         mock_coordinator.get = Mock(return_value={"default": mock_provider})
+        mock_coordinator.get_capability.return_value = None
 
         bridge = ShellHookBridge({}, mock_coordinator)
 
@@ -930,6 +933,7 @@ class TestExecutePromptHook:
         # Mock coordinator - get is synchronous
         mock_coordinator = Mock()
         mock_coordinator.get = Mock(return_value={"default": mock_provider})
+        mock_coordinator.get_capability.return_value = None
 
         bridge = ShellHookBridge({}, mock_coordinator)
 
