@@ -222,25 +222,16 @@ This skill enforces Python code quality...
 
 Requires `amplifier-module-tool-skills` with hooks support.
 
-With a current skills producer, `skill:loaded` includes a host-owned
-`hooks_authorized` decision. Only literal boolean `true` is accepted when that
-field is present; false or malformed decisions clear any earlier hooks for the
-same skill name without activating replacements. Hook-free replacements also
-clear previous registrations. Configurations are deep-copied before relative
-path resolution.
+When a skills producer includes `hooks_authorized` on `skill:loaded`, only
+literal `true` activates hooks; any other value (or hook-free replacement)
+clears prior registrations for that skill without activating replacements.
+Hook configurations are deep-copied before relative path resolution.
 
-The maintained skills producer requests runtime-source hook activation through
-the coordinator's existing approval system and emits no executable hooks on
-refusal. A host may apply existing applicable user delegation; this bridge does
-not require a separate human checkpoint. Configured/default sources retain
-their legacy composition policy, including configured remote sources.
-
-For compatibility, events from older producers **without** `hooks_authorized`
-still register hooks. This fallback is not verified authorization and is outside
-the new runtime-source guarantee. The bridge logs one content-free warning per
-instance when that fallback first activates hooks. Provenance and preprocessing
-trust flags are not permission grants. This change does not sandbox hooks or verify external
-script contents; hooks still run with the session's user permissions.
+For backwards compatibility, events from older producers that omit
+`hooks_authorized` still register hooks and log a single warning per bridge
+instance; that fallback is outside the runtime-hook authorization guarantee.
+Hooks still execute with the session's permissions and this boundary does not
+verify external script contents.
 
 ## Environment Variables
 
